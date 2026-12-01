@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Reports - ShieldScan{% endblock %}
+{% block heading %}Reports{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>{{ data.scan.target_url }}</h2>
+      <div class="mono muted small">{{ data.scan.id }} &middot; {{ data.findings|length }} findings &middot; {{ data.endpoints|length }} endpoints</div>
+    </div>
+    <a class="link" href="{{ url_for('dashboard.scan_detail', scan_id=data.scan.id) }}">View scan</a>
+  </div>
+  <p class="muted">Reports are generated from persisted scan records at download time. No cached or simulated data is used.</p>
+  <div class="report-grid">
+    <a class="report-card" href="{{ url_for('dashboard.download_report', scan_id=data.scan.id, format_key='html') }}">
+      <div class="report-icon">HTML</div>
+      <h3>Security assessment</h3>
+      <p>Executive summary, target details, methodology, limitations and detailed findings with evidence.</p>
+      <span class="link">Download HTML &rarr;</span>
+    </a>
+    <a class="report-card" href="{{ url_for('dashboard.download_report', scan_id=data.scan.id, format_key='json') }}">
+      <div class="report-icon">JSON</div>
+      <h3>Machine-readable export</h3>
+      <p>Full scan metadata, module outcomes, endpoints, findings, evidence, methodology and limitations.</p>
+      <span class="link">Download JSON &rarr;</span>
+    </a>
+    <a class="report-card" href="{{ url_for('dashboard.download_report', scan_id=data.scan.id, format_key='csv') }}">
+      <div class="report-icon">CSV</div>
+      <h3>Findings spreadsheet</h3>
+      <p>Flattened finding rows with severity, OWASP category, CWE, score, status and evidence summary.</p>
+      <span class="link">Download CSV &rarr;</span>
+    </a>
+  </div>
+</section>
+{% endblock %}

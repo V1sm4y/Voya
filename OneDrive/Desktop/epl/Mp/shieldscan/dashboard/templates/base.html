@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}ShieldScan{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('dashboard.overview') }}">
+      <span class="brand-mark">S</span>
+      <span>SHIELD<span class="accent">SCAN</span></span>
+    </a>
+    <div class="nav-label">WORKSPACE</div>
+    <nav>
+      <a href="{{ url_for('dashboard.overview') }}" class="nav-item">Overview</a>
+      <a href="{{ url_for('dashboard.new_scan') }}" class="nav-item">New scan</a>
+      <a href="{{ url_for('dashboard.findings') }}" class="nav-item">Findings</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="status-dot"></div> Authorized testing only
+      <div class="muted small">Local deployment</div>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">SECURITY OPERATIONS</div>
+        <h1>{% block heading %}Dashboard{% endblock %}</h1>
+      </div>
+      <div class="topbar-actions">
+        {% block actions %}{% endblock %}
+        <a class="btn primary" href="{{ url_for('dashboard.new_scan') }}">+ New scan</a>
+      </div>
+    </header>
+    <div class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert {{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

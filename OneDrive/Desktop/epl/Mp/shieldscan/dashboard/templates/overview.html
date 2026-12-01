@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Overview - ShieldScan{% endblock %}
+{% block heading %}Overview{% endblock %}
+
+{% block content %}
+<section class="stat-grid">
+  <div class="stat-card"><div class="stat-label">Total scans</div><div class="stat-value">{{ stats.total_scans }}</div></div>
+  <div class="stat-card"><div class="stat-label">Total findings</div><div class="stat-value">{{ stats.total_findings }}</div></div>
+  {% for band in severities %}
+  <div class="stat-card">
+    <div class="stat-label">{{ band }}</div>
+    <div class="stat-value sev-{{ band|lower }}">{{ stats.severity.get(band, 0) }}</div>
+  </div>
+  {% endfor %}
+</section>
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-head"><h2>Vulnerability distribution</h2><span class="muted small">OWASP 2021</span></div>
+    {% if category_labels %}
+      {% for category, label in category_labels.items() %}
+        {% set count = stats.categories.get(category.value, 0) %}
+        {% set pct = (count / stats.total_findings * 100) if stats.total_findings else 0 %}
+        <div class="chart-row">
+          <div class="chart-label">{{ category.value[:3] }} <span class="muted">{{ label.split(' - ')[1] if ' - ' in label else label }}</span></div>
+          <div class="chart-track"><div class="chart-fill" style="width:{{ pct }}%"></div></div>
+          <div class="chart-count">{{ count }}</div>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>Finding status</h2><span class="muted small">Evidence strength</span></div>
+    {% for key in ['verified', 'potential', 'informational'] %}
+      {% set count = stats.status.get(key, 0) %}
+      {% set pct = (count / stats.total_findings * 100) if stats.total_findings else 0 %}
+      <div class="chart-row">
+        <div class="chart-label capitalize">{{ key }}</div>
+        <div class="chart-track"><div class="chart-fill alt" style="width:{{ pct }}%"></div></div>
+        <div class="chart-count">{{ count }}</div>
+      </div>
+    {% endfor %}
+    <p class="muted small">Potential findings require manual validation; informational items are observations, not confirmed weaknesses.</p>
+  </section>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><h2>Recent scans</h2><a class="link" href="{{ url_for('dashboard.new_scan') }}">Start a scan</a></div>
+  {% if scans %}
+  <table>
+    <thead><tr><th>Scan</th><th>Target</th><th>Status</th><th>Progress</th><th>Findings</th><th>Started</th><th></th></tr></thead>
+    <tbody>
+      {% for scan in scans %}
+      <tr>
+        <td class="mono">{{ scan.id }}</td>
+        <td>{{ scan.target_url }}</td>
+        <td><span class="badge {{ scan.status }}">{{ scan.status }}</span></td>
+        <td>{{ scan.progress }}%</td>
+        <td>{{ (scan.totals.values() | sum) }}</td>
+        <td class="muted">{{ scan.started_at[:19] }}</td>
+        <td><a class="link" href="{{ url_for('dashboard.scan_detail', scan_id=scan.id) }}">View</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No scans yet. Start an authorized scan to see real results here.</p>
+  {% endif %}
+</section>
+{% endblock %}

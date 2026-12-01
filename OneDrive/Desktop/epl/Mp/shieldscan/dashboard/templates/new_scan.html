@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}New scan - ShieldScan{% endblock %}
+{% block heading %}New authorized scan{% endblock %}
+
+{% block content %}
+<form method="post" action="{{ url_for('dashboard.create_scan') }}" class="scan-form" id="scan-form">
+  <section class="panel">
+    <div class="panel-head"><h2>Target and authorization</h2><span class="badge warn">Safe by default</span></div>
+    <label class="field">
+      <span>Target URL</span>
+      <input type="url" name="target_url" placeholder="http://127.0.0.1:8080/" required>
+      <small>Private, loopback and lab targets are supported. Scope is restricted to this host and port.</small>
+    </label>
+    <label class="check-row important">
+      <input type="checkbox" name="authorization_confirmed" required>
+      <span>I confirm I am explicitly authorized to test this target and its defined scope.</span>
+    </label>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Modules</h2><span class="muted small">All five execute by default</span></div>
+    <div class="module-grid">
+      {% for module in modules %}
+      <label class="check-row">
+        <input type="checkbox" name="modules" value="{{ module }}" checked>
+        <span>{{ module_labels[module] }}</span>
+      </label>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Scan controls</h2></div>
+    <div class="field-grid">
+      <label class="field"><span>Crawl depth</span><input type="number" name="max_depth" value="2" min="0" max="8"></label>
+      <label class="field"><span>Request delay (seconds)</span><input type="number" step="0.05" name="request_delay" value="0.2" min="0" max="120"></label>
+      <label class="field"><span>Request timeout (seconds)</span><input type="number" step="0.5" name="timeout" value="5" min="0.5" max="120"></label>
+      <label class="field"><span>Max pages</span><input type="number" name="max_pages" value="60" min="1" max="500"></label>
+      <label class="field"><span>Max requests</span><input type="number" name="max_requests" value="400" min="1" max="2000"></label>
+      <label class="field"><span>Exposure assumption</span>
+        <select name="exposure">
+          {% for value in exposures %}<option value="{{ value }}" {% if value == 'internal' %}selected{% endif %}>{{ value|capitalize }}</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+    <label class="check-row"><input type="checkbox" name="follow_redirects" checked><span>Follow internal redirects (external redirects are always blocked)</span></label>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Authentication testing (optional)</h2><span class="badge warn">Owned test accounts only</span></div>
+    <label class="check-row"><input type="checkbox" name="auth_testing_enabled" id="auth-enabled"><span>Enable controlled authentication checks</span></label>
+    <div class="field-grid" id="auth-fields">
+      <label class="field"><span>Team-owned test username</span><input type="text" name="test_username" autocomplete="off"></label>
+      <label class="field"><span>Team-owned test password</span><input type="password" name="test_password" autocomplete="off"></label>
+      <label class="field"><span>Nonexistent test username</span><input type="text" name="nonexistent_username" autocomplete="off"></label>
+      <label class="field"><span>Attempt limit (max 3)</span><input type="number" name="auth_attempt_limit" value="2" min="1" max="3"></label>
+    </div>
+    <label class="field">
+      <span>Authorization comparison pairs (optional JSON)</span>
+      <textarea name="authorization_checks" rows="4" placeholder='[{"url":"http://127.0.0.1:8080/account/1","cookie_a":{"session":"ownedUserA"},"cookie_b":{"session":"ownedUserB"}}]'></textarea>
+      <small>Only cookies explicitly supplied here are used; no automated login or account enumeration is performed.</small>
+    </label>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Path lists (optional overrides)</h2></div>
+    <div class="field-grid">
+      <label class="field"><span>Forced-browsing paths (one per line)</span><textarea name="forced_paths" rows="5"></textarea></label>
+      <label class="field"><span>Sensitive files (one per line)</span><textarea name="sensitive_files" rows="5"></textarea></label>
+    </div>
+  </section>
+
+  <div class="form-actions">
+    <button class="btn primary" type="submit">Start scan</button>
+    <a class="btn" href="{{ url_for('dashboard.overview') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

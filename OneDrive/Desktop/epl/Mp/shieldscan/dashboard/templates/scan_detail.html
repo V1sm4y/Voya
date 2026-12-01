@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Scan {{ scan.id }} - ShieldScan{% endblock %}
+{% block heading %}Scan details{% endblock %}
+
+{% block actions %}
+<a class="btn" href="{{ url_for('dashboard.reports', scan_id=scan.id) }}">Reports</a>
+{% endblock %}
+
+{% block content %}
+<section class="panel scan-panel" id="scan-panel" data-scan-id="{{ scan.id }}" data-status="{{ scan.status }}">
+  <div class="panel-head">
+    <div>
+      <h2>{{ scan.target_url }}</h2>
+      <div class="muted mono small">{{ scan.id }}</div>
+    </div>
+    <span class="badge {{ scan.status }}" id="scan-status">{{ scan.status }}</span>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="scan-progress" style="width:{{ scan.progress }}%"></div></div>
+  <div class="progress-meta">
+    <span id="scan-message">{{ scan.message }}</span>
+    <span id="scan-percent">{{ scan.progress }}%</span>
+  </div>
+  <div class="meta-grid">
+    <div><span class="muted small">Started</span><div>{{ scan.started_at[:19] }}</div></div>
+    <div><span class="muted small">Finished</span><div>{{ scan.finished_at[:19] if scan.finished_at else '—' }}</div></div>
+    <div><span class="muted small">Exposure</span><div class="capitalize">{{ scan.config.exposure }}</div></div>
+    <div><span class="muted small">Request limit</span><div>{{ scan.config.max_requests }}</div></div>
+  </div>
+  {% if scan.module_errors %}
+    <div class="alert error">Module errors:
+      {% for module, error in scan.module_errors.items() %}<div class="mono small">{{ module }}: {{ error }}</div>{% endfor %}
+    </div>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>Modules executed</h2><span class="muted small">{{ scan.config.enabled_modules|length }} selected</span></div>
+  <div class="pill-row">
+    {% for module in scan.config.enabled_modules %}
+      <span class="pill-module">{{ module_labels[module] }}</span>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>Findings</h2><a class="link" href="{{ url_for('dashboard.findings') }}?endpoint=">All findings</a></div>
+  {% if findings %}
+  <table>
+    <thead><tr><th>Severity</th><th>Title</th><th>Endpoint</th><th>Status</th><th>Score</th></tr></thead>
+    <tbody>
+      {% for finding in findings %}
+      <tr>
+        <td><span class="badge {{ finding.severity|lower }}">{{ finding.severity }}</span></td>
+        <td><a class="link" href="{{ url_for('dashboard.finding_detail', finding_id=finding.id) }}">{{ finding.title }}</a></td>
+        <td class="mono small wrap">{{ finding.endpoint }}</td>
+        <td class="capitalize">{{ finding.status }}</td>
+        <td>{{ finding.score }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No findings recorded yet.</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>Discovered endpoints</h2><span class="muted small">{{ endpoints|length }} total</span></div>
+  {% if endpoints %}
+  <table>
+    <thead><tr><th>URL</th><th>Status</th><th>Depth</th><th>Title</th></tr></thead>
+    <tbody>
+      {% for endpoint in endpoints %}
+      <tr>
+        <td class="mono small wrap">{{ endpoint.url }}</td>
+        <td>{{ endpoint.status_code or '—' }}</td>
+        <td>{{ endpoint.depth }}</td>
+        <td class="muted">{{ endpoint.title or '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No endpoints discovered yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

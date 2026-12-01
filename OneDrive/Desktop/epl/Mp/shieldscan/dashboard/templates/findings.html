@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Findings - ShieldScan{% endblock %}
+{% block heading %}Findings{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <form method="get" class="filter-form">
+    <input type="text" name="q" placeholder="Search title, description, endpoint" value="{{ filters.search }}">
+    <select name="severity">
+      <option value="">All severities</option>
+      {% for value in severities %}<option value="{{ value }}" {% if filters.severity == value %}selected{% endif %}>{{ value }}</option>{% endfor %}
+    </select>
+    <select name="category">
+      <option value="">All categories</option>
+      {% for category, label in category_labels.items() %}
+        <option value="{{ category.value[:3] }}" {% if filters.category == category.value[:3] %}selected{% endif %}>{{ category.value[:3] }} - {{ label.split(' - ')[1] if ' - ' in label else label }}</option>
+      {% endfor %}
+    </select>
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for value in ['verified','potential','informational'] %}<option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ value|capitalize }}</option>{% endfor %}
+    </select>
+    <input list="endpoints" name="endpoint" placeholder="Endpoint contains" value="{{ filters.endpoint }}">
+    <datalist id="endpoints">{% for item in endpoints %}<option value="{{ item }}"></option>{% endfor %}</datalist>
+    <button class="btn primary" type="submit">Filter</button>
+    <a class="btn" href="{{ url_for('dashboard.findings') }}">Reset</a>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>{{ findings|length }} finding(s)</h2><span class="muted small">Sorted by score</span></div>
+  {% if findings %}
+  <table>
+    <thead><tr><th>Severity</th><th>Title</th><th>Category</th><th>Endpoint</th><th>Status</th><th>Scan</th></tr></thead>
+    <tbody>
+      {% for finding in findings %}
+      <tr>
+        <td><span class="badge {{ finding.severity|lower }}">{{ finding.severity }}</span></td>
+        <td><a class="link" href="{{ url_for('dashboard.finding_detail', finding_id=finding.id) }}">{{ finding.title }}</a></td>
+        <td class="small">{{ finding.owasp_category[:3] }}</td>
+        <td class="mono small wrap">{{ finding.endpoint }}</td>
+        <td class="capitalize">{{ finding.status }}</td>
+        <td class="mono small">{{ finding.scan_id }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No findings match these filters.</p>
+  {% endif %}
+</section>
+{% endblock %}
